@@ -1,0 +1,36 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ms-pedidos
+  datasource:
+    url: jdbc:postgresql://localhost:5433/pedidos_db
+    username: smartlogix
+    password: smartlogix123
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+# RT-03: Configuración del Circuit Breaker (Resilience4j)
+resilience4j:
+  circuitbreaker:
+    instances:
+      ms-envios:
+        registerHealthIndicator: true
+        slidingWindowSize: 5
+        failureRateThreshold: 60         # Abre el circuito si 60% de llamadas fallan
+        waitDurationInOpenState: 10s     # Espera 10s antes de pasar a HALF-OPEN
+        permittedNumberOfCallsInHalfOpenState: 2
+        minimumNumberOfCalls: 3
+
+# URLs de microservicios internos
+services:
+  inventario-url: http://localhost:8081
+  envios-url: http://localhost:8083
